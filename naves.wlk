@@ -1,8 +1,8 @@
 class Nave{
-    var velocidad
-    var direccion
-    var pasajeros
-    var combustible = 0
+    var property velocidad
+    var property direccion
+    var property pasajeros
+    var property combustible
     method acelerar(cant) {self.velocidad(cant + velocidad)} 
     method desacelerar(cant) {self.velocidad(velocidad - cant)} 
     method irHaciaElSol() { direccion = 10 }
@@ -22,11 +22,17 @@ class Nave{
     }
     method escapar()
     method avisar() 
+    method estaDeRelajo() = self.estaTranquila() && self.tienePocaActividad()
+    method tienePocaActividad()  
 }
 
 class NavesBaliza inherits Nave{
     var colorBaliza
-    method cambiarColorDeBaliza(colorNuevo) { colorBaliza = colorNuevo }
+    var cambiosDeColor
+    method cambiarColorDeBaliza(colorNuevo) { 
+      colorBaliza = colorNuevo
+      cambiosDeColor += 1 
+    }
     override method prepararViaje(){
       super()
       self.cambiarColorDeBaliza("verde")
@@ -37,11 +43,14 @@ class NavesBaliza inherits Nave{
       colorBaliza != "rojo"
     override method escapar() {self.irHaciaElSol()}
     override method avisar() {self.cambiarColorDeBaliza("rojo")}
+    override method tienePocaActividad() {
+      cambiosDeColor == 0
+    } 
 }
 
 class NavesDePasajeros inherits Nave{
-  var racionesDeComida = 0
-  var racionesDeBebida = 0
+  var property racionesDeComida = 0
+  var property racionesDeBebida = 0
 
   method cargarComida(cant){ racionesDeComida += cant}
   method descargarComida(cant){ racionesDeComida -= cant }
@@ -54,7 +63,13 @@ class NavesDePasajeros inherits Nave{
     self.acercarseUnPocoAlSol()
   }
   override method escapar() { self.velocidad(velocidad * 2) }
-  override method avisar() {self.racionesDeBebida }
+  override method avisar() {
+    racionesDeBebida -= 2
+    racionesDeComida -= 1
+  }
+  override method tienePocaActividad() {
+    racionesDeComida < 50
+  }
 }
 
 class NavesDeCombate inherits Nave{
@@ -85,19 +100,33 @@ class NavesDeCombate inherits Nave{
   override method estaTranquila() =
     super() &&
     not self.misilesDesplegados()
+  override method escapar() {
+    self.acercarseUnPocoAlSol()
+    self.acercarseUnPocoAlSol()
+  }
+  override method avisar() {self.emitirMensaje("Amenaza recibida")} 
 }
 
 class NaveHospital inherits NavesDePasajeros{
-  var estanPreparadosQuirofanos = true 
+  var estanPreparadosQuirofanos = true
   method tienePreparadosQuirofanos() {estanPreparadosQuirofanos = true}
   method noTienePreparadosQuirofanos() {estanPreparadosQuirofanos = false}   
   override method estaTranquila() =
     super() &&
     not estanPreparadosQuirofanos
+  override method recibirAmenaza() {
+    super()
+    estanPreparadosQuirofanos = true
+  }
 }
 
 class NaveSigilosa inherits NavesDeCombate{
   override method estaTranquila() =
     super() &&
     not self.estaInvisible() 
+  override method escapar(){
+    super()
+    self.desplegarMisiles()
+    self.ponerseInvisible()
+  }
 }

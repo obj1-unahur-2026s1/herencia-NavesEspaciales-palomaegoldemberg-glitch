@@ -1,9 +1,16 @@
-import example.pepita
+import naves.*
 
-describe "group of tests for pepita" {
+describe "Test de naves espaciales" {
 
-  test "pepita has initial energy" {
-    assert.equals(100, pepita.energy())
+  const nuevaNave = new NavesDePasajeros(velocidad = 150000, direccion = 5, pasajeros = 10, combustible = 0, racionesDeComida = 4, racionesDeBebida = 2)
+
+  test "Preparar viaje de nuevaNave" {
+    nuevaNave.prepararViaje()
+    assert.equals(30000 , nuevaNave.combustible())
+    assert.equals(100000, nuevaNave.velocidad())
+    assert.equals(44, nuevaNave.racionesDeComida())
+    assert.equals(62, nuevaNave.racionesDeBebida())
+    assert.equals(6, nuevaNave.direccion())
   }
 
 }
